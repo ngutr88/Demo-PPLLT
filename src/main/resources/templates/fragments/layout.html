@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | Sales AOP Demo'">Sales AOP Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --navy-dark: #0f172a;
+            --navy-mid: #1e293b;
+            --accent: #2563eb;
+        }
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--navy-dark) 0%, var(--navy-mid) 100%);
+            color: #e2e8f0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-brand {
+            padding: 1.25rem 1.25rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar .nav-link {
+            color: #cbd5e1;
+            padding: 0.7rem 1.25rem;
+            border-radius: 0.5rem;
+            margin: 0.15rem 0.75rem;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+        .sidebar .nav-link:hover {
+            background: rgba(255,255,255,0.08);
+            color: #ffffff;
+        }
+        .sidebar .nav-link.active {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.85rem 1.75rem;
+        }
+        .content-area {
+            padding: 1.5rem 1.75rem;
+            flex: 1;
+        }
+        .kpi-card {
+            border: none;
+            border-radius: 0.85rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+            transition: transform 0.15s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-2px);
+        }
+        .card-modern {
+            border: none;
+            border-radius: 0.85rem;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+        }
+        .aop-banner {
+            background: linear-gradient(90deg, #7f1d1d 0%, #991b1b 100%);
+            color: #fff;
+            border: none;
+            border-radius: 0.75rem;
+        }
+        .console-box {
+            background: #0b1120;
+            color: #e2e8f0;
+            font-family: 'Cascadia Code', 'Consolas', monospace;
+            font-size: 0.83rem;
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            max-height: 360px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+        .console-success { color: #4ade80; }
+        .console-denied { color: #f87171; }
+        .console-error { color: #fbbf24; }
+    </style>
+</head>
+<body>
+
+<aside th:fragment="sidebar(activePage)" class="sidebar">
+    <div class="sidebar-brand">
+        <div class="d-flex align-items-center gap-2">
+            <div class="bg-primary rounded-3 d-flex align-items-center justify-content-center" style="width:38px;height:38px;">
+                <i class="bi bi-layers-fill text-white fs-5"></i>
+            </div>
+            <div>
+                <div class="fw-bold text-white lh-sm">Sales AOP Demo</div>
+                <small class="text-secondary" style="font-size:0.75rem;">Spring Boot + AspectJ</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="py-3 flex-grow-1">
+        <div class="px-4 pb-2 text-uppercase text-secondary fw-semibold" style="font-size:0.7rem; letter-spacing:0.06em;">
+            Core Concerns (Nghiệp vụ)
+        </div>
+        <nav class="nav flex-column mb-3">
+            <a class="nav-link" th:classappend="${activePage == 'dashboard'} ? 'active'" th:href="@{/dashboard}">
+                <i class="bi bi-speedometer2 me-2"></i> Dashboard tổng quan
+            </a>
+            <a class="nav-link" th:classappend="${activePage == 'products'} ? 'active'" th:href="@{/products}">
+                <i class="bi bi-box-seam me-2"></i> Quản lý Sản phẩm
+            </a>
+            <a class="nav-link" th:classappend="${activePage == 'orders'} ? 'active'" th:href="@{/orders}">
+                <i class="bi bi-cart-check me-2"></i> Quản lý Đơn hàng
+            </a>
+        </nav>
+
+        <div class="px-4 pb-2 text-uppercase text-secondary fw-semibold" style="font-size:0.7rem; letter-spacing:0.06em;">
+            Cross-Cutting (Lát cắt AOP)
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" th:classappend="${activePage == 'audit-logs'} ? 'active'" th:href="@{/audit-logs}">
+                <i class="bi bi-terminal-fill me-2"></i> Nhật ký Logging Aspect
+            </a>
+        </nav>
+    </div>
+
+    <div class="p-3 border-top border-secondary border-opacity-25">
+        <div class="small text-secondary mb-2">
+            <i class="bi bi-shield-lock-fill text-info me-1"></i>
+            Active Aspects: <code>@Order(1..3)</code>
+        </div>
+        <a th:href="@{/logout}" class="btn btn-outline-light btn-sm w-100">
+            <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+        </a>
+    </div>
+</aside>
+
+<header th:fragment="topbar(title, subtitle)" class="topbar d-flex justify-content-between align-items-center">
+    <div>
+        <h5 class="mb-0 fw-bold text-dark" th:text="${title}">Tiêu đề</h5>
+        <small class="text-muted" th:text="${subtitle}">Mô tả</small>
+    </div>
+    <div class="d-flex align-items-center gap-3" th:if="${currentUser != null}">
+        <span class="badge rounded-pill px-3 py-2"
+              th:classappend="${currentUser.admin} ? 'text-bg-primary' : 'text-bg-secondary'">
+            <i class="bi bi-person-badge me-1"></i>
+            <span th:text="${currentUser.role.displayName}">Vai trò</span>
+            (<span th:text="${currentUser.role.name()}">ROLE</span>)
+        </span>
+        <div class="text-end">
+            <div class="fw-semibold small text-dark" th:text="${currentUser.fullName}">User</div>
+            <div class="text-muted" style="font-size:0.75rem;" th:text="'@' + ${currentUser.username}">@user</div>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="alerts">
+    <div th:if="${aopErrorMessage}" class="alert aop-banner alert-dismissible fade show d-flex align-items-start gap-3 shadow-sm" role="alert">
+        <i class="bi bi-shield-exclamation fs-3 text-warning"></i>
+        <div>
+            <div class="fw-bold mb-1">
+                <span class="badge text-bg-warning text-dark me-1">AOP INTERCEPTED</span>
+                AuthorizationAspect (@Before) đã chặn yêu cầu không hợp lệ!
+            </div>
+            <div class="small opacity-90" th:text="${aopErrorMessage}"></div>
+            <div class="mt-1">
+                <a th:href="@{/audit-logs(status='ACCESS_DENIED')}" class="link-warning small fw-semibold">
+                    Xem bản ghi ACCESS_DENIED trong Nhật ký Logging Aspect &rarr;
+                </a>
+            </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
+<div th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</div>
+</body>
+</html>

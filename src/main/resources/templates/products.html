@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/layout :: head('Quản lý Sản phẩm')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('products')}"></div>
+
+<div class="main-wrapper">
+    <div th:replace="~{fragments/layout :: topbar('Quản lý Sản phẩm (Core: ProductService)', 'Thêm, sửa, xóa sản phẩm được bảo vệ bởi @RequireRole(ADMIN) qua AuthorizationAspect')}"></div>
+
+    <main class="content-area">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Toolbar -->
+        <div class="card card-modern bg-white p-3 mb-4">
+            <div class="row g-2 align-items-center">
+                <div class="col-lg-8">
+                    <form th:action="@{/products}" method="get" class="row g-2">
+                        <div class="col-md-5">
+                            <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm"
+                                   placeholder="Tìm theo tên hoặc mã SKU...">
+                        </div>
+                        <div class="col-md-4">
+                            <select name="category" class="form-select form-select-sm">
+                                <option value="">-- Tất cả danh mục --</option>
+                                <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"
+                                        th:selected="${cat == selectedCategory}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex gap-1">
+                            <button type="submit" class="btn btn-sm btn-primary flex-fill">
+                                <i class="bi bi-search me-1"></i> Lọc
+                            </button>
+                            <a th:href="@{/products}" class="btn btn-sm btn-outline-secondary">Đặt lại</a>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <button type="button" class="btn btn-sm btn-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#createProductModal">
+                        <i class="bi bi-plus-lg me-1"></i> Thêm sản phẩm
+                        <span class="badge text-bg-warning text-dark ms-1" style="font-size:0.65rem;">@RequireRole(ADMIN)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Table -->
+        <div class="card card-modern bg-white p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>SKU</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Danh mục</th>
+                        <th class="text-end">Giá bán</th>
+                        <th class="text-center">Tồn kho</th>
+                        <th>Mô tả</th>
+                        <th class="text-end">Thao tác (Admin)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${products}">
+                        <td><code class="fw-bold text-primary" th:text="${p.sku}">LAP-001</code></td>
+                        <td class="fw-semibold" th:text="${p.name}">Tên sản phẩm</td>
+                        <td><span class="badge text-bg-light border" th:text="${p.category}">Danh mục</span></td>
+                        <td class="text-end fw-semibold"
+                            th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+                        <td class="text-center">
+                            <span class="badge"
+                                  th:classappend="${p.stockQuantity <= 5} ? 'text-bg-danger' : 'text-bg-success'"
+                                  th:text="${p.stockQuantity}">0</span>
+                        </td>
+                        <td class="small text-muted" th:text="${p.description}">Mô tả</td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                    data-bs-toggle="modal"
+                                    th:data-bs-target="'#editModal-' + ${p.id}">
+                                <i class="bi bi-pencil"></i> Sửa
+                            </button>
+                            <form th:action="@{/products/{id}/delete(id=${p.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Xác nhận xóa sản phẩm này? (Nếu bạn là STAFF, AuthorizationAspect sẽ chặn!)')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Xóa
+                                </button>
+                            </form>
+
+                            <!-- Edit Modal -->
+                            <div class="modal fade text-start" th:id="'editModal-' + ${p.id}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form th:action="@{/products/{id}/update(id=${p.id})}" method="post">
+                                            <div class="modal-header">
+                                                <h6 class="modal-title fw-bold">Cập nhật sản phẩm: <code th:text="${p.sku}"></code></h6>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label small fw-semibold">Tên sản phẩm</label>
+                                                    <input type="text" name="name" class="form-control" th:value="${p.name}" required>
+                                                </div>
+                                                <div class="row g-2 mb-3">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label small fw-semibold">Danh mục</label>
+                                                        <input type="text" name="category" class="form-control" th:value="${p.category}" required>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label small fw-semibold">Giá bán (VNĐ)</label>
+                                                        <input type="number" name="price" class="form-control" th:value="${p.price}" min="1000" required>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label small fw-semibold">Số lượng tồn kho</label>
+                                                    <input type="number" name="stockQuantity" class="form-control" th:value="${p.stockQuantity}" min="0" required>
+                                                </div>
+                                                <div class="mb-0">
+                                                    <label class="form-label small fw-semibold">Mô tả</label>
+                                                    <textarea name="description" class="form-control" rows="2" th:text="${p.description}"></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Hủy</button>
+                                                <button type="submit" class="btn btn-sm btn-primary">Lưu thay đổi</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Create Product Modal -->
+        <div class="modal fade" id="createProductModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form th:action="@{/products}" method="post" th:object="${newProduct}">
+                        <div class="modal-header">
+                            <h6 class="modal-title fw-bold">Thêm sản phẩm mới <span class="badge text-bg-warning text-dark">ADMIN</span></h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Mã SKU</label>
+                                    <input type="text" th:field="*{sku}" class="form-control" placeholder="VD: LAP-003" required>
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label small fw-semibold">Tên sản phẩm</label>
+                                    <input type="text" th:field="*{name}" class="form-control" placeholder="VD: ThinkPad X1 Carbon" required>
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Danh mục</label>
+                                    <input type="text" th:field="*{category}" class="form-control" placeholder="Laptop" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Giá bán (VNĐ)</label>
+                                    <input type="number" th:field="*{price}" class="form-control" min="1000" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Tồn kho</label>
+                                    <input type="number" th:field="*{stockQuantity}" class="form-control" min="0" value="10" required>
+                                </div>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label small fw-semibold">Mô tả chi tiết</label>
+                                <textarea th:field="*{description}" class="form-control" rows="2"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-sm btn-primary">Thêm sản phẩm</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
